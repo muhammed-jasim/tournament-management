@@ -1,0 +1,208 @@
+1. Objective
+
+Build a mobile-first, real-time platform to manage and broadcast local football tournaments with strong fan engagement and WhatsApp-based distribution.
+
+⸻
+
+2. Problem Statement
+
+Existing tools support tournament creation but lack:
+
+* Real-time experience (low latency updates)
+* Fan engagement (interactive + shareable content)
+* Distribution channels (WhatsApp, notifications)
+* Monetization capabilities
+
+This product focuses on solving these gaps.
+
+⸻
+
+3. Target Users
+
+Primary Users
+
+* Tournament organizers
+* Referees / match operators
+
+Secondary Users
+
+* Fans
+* Players
+
+⸻
+
+4. System Overview
+
+Client (Next.js)
+→ API Layer (Django REST)
+→ Core Services (Tournament, Match, Notification)
+→ Realtime Layer (WebSockets + Redis Pub/Sub)
+→ Async Workers (Celery)
+→ Database (PostgreSQL) + Cache (Redis)
+
+⸻
+
+5. Core Features
+
+5.1 Tournament Management
+
+* Create and manage tournaments
+* Add teams and players
+* Generate fixtures (round-robin, knockout)
+
+Data Model:
+Tournament(id, name, format, start_date)
+Team(id, name, logo)
+Match(id, team_a_id, team_b_id, score_a, score_b, status, start_time)
+
+⸻
+
+5.2 Live Match Engine
+
+* Real-time score updates
+* Event tracking (goal, assist, card, substitution)
+
+Event Model (append-only):
+MatchEvent(match_id, type, player_id, minute, metadata JSON)
+
+⸻
+
+5.3 Real-Time System
+
+* WebSocket channels per match and tournament
+* Redis Pub/Sub for broadcasting
+
+Flow:
+Admin updates → API saves → Event published → WebSocket broadcast
+
+Target latency: < 500ms
+
+⸻
+
+5.4 Points Table
+
+* Dynamically computed from match results
+* Cached for performance
+
+Complexity:
+
+* Update: O(1)
+* Full recompute: O(n log n)
+
+⸻
+
+5.5 Fan Engagement
+
+* Public match pages
+* Live event timeline
+* “Man of the Match” voting
+
+Vote Model:
+Vote(user_id, match_id, player_id)
+
+⸻
+
+5.6 WhatsApp Notification System
+
+* Subscribe to teams/tournaments
+* Notifications for:
+    * Match start
+    * Goals
+    * Final results
+
+Implemented via async queue (Celery) and notification service abstraction
+
+⸻
+
+5.7 Admin Dashboard
+
+* Manage tournaments and fixtures
+* Update scores and events
+* Role-based access (admin, referee)
+
+⸻
+
+6. UI/UX Requirements
+
+* Mobile-first design
+* Fast load time (< 2s)
+* Dark mode
+* Malayalam localization support
+
+⸻
+
+7. Performance Requirements
+
+API latency: < 200ms
+WebSocket latency: < 500ms
+Concurrent users: 1,000+
+
+⸻
+
+8. Non-Functional Requirements
+
+* Idempotent event handling
+* Optimistic UI updates
+* Retry-safe background jobs
+* Rate limiting
+
+⸻
+
+9. Success Metrics
+
+* Daily active users per tournament
+* Average session duration
+* Notification click-through rate
+* Engagement per match (views/interactions)
+
+⸻
+
+10. Monetization (Phase 2)
+
+* Sponsor banners
+* Featured teams
+* Organizer subscription plans
+
+⸻
+
+11. MVP Scope
+
+Include:
+
+* Tournament creation
+* Teams and matches
+* Live score updates
+* Basic WebSocket integration
+* Public match view
+
+Exclude:
+
+* AI highlights
+* Advanced analytics
+* Full multi-language support
+
+⸻
+
+12. Risks and Mitigation
+
+Low adoption → Use WhatsApp distribution
+Data entry errors → Admin validation
+Realtime complexity → Start with single Redis instance
+
+⸻
+
+13. Future Roadmap
+
+* AI-generated match highlights
+* Player analytics and stats
+* Multi-city tournament support
+* Native mobile app (Flutter)
+
+⸻
+
+Final Positioning
+
+This product is not just a tournament manager.
+It is a real-time event distribution and fan engagement platform for local sports ecosystems.
+
+⸻
